@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>管理员 - 限时音频分享</title>
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; }
+    #login, #uploadSection { margin-top: 20px; }
+    input, button { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    #linkOutput { word-break: break-all; background: #eee; padding: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>管理员登录</h1>
+  <div id="login">
+    <input type="password" id="adminPass" placeholder="请输入管理员密码" />
+    <button onclick="login()">登录</button>
+    <p id="loginMsg" style="color:red;"></p>
+  </div>
+
+  <div id="uploadSection" style="display:none;">
+    <h2>上传音频文件</h2>
+    <input type="file" id="audioFile" accept="audio/*" />
+    <label>
+      有效时间（分钟，默认60）：
+      <input type="number" id="expireMinutes" value="60" min="1" max="1440" />
+    </label>
+    <button onclick="generateLink()">生成分享链接</button>
+    <div id="linkOutput"></div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "200901030839";
+
+    function login() {
+      const pass = document.getElementById('adminPass').value;
+      const msg = document.getElementById('loginMsg');
+      if(pass === ADMIN_PASS) {
+        msg.textContent = "";
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('uploadSection').style.display = 'block';
+      } else {
+        msg.textContent = "密码错误，请重试。";
+      }
+    }
+
+    function generateLink() {
+      const fileInput = document.getElementById('audioFile');
+      const expireMins = parseInt(document.getElementById('expireMinutes').value) || 60;
+      const output = document.getElementById('linkOutput');
+
+      if(fileInput.files.length === 0){
+        output.textContent = "请先选择一个音频文件。";
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e){
+        const base64Audio = e.target.result;
+        const expireTime = Date.now() + expireMins*60*1000; // 毫秒
+        // 把音频和过期时间存入url参数
+        // 因为base64会很长，使用encodeURIComponent包裹
+        const link = `${location.origin}${location.pathname.replace('index.html','listen.html')}?audio=${encodeURIComponent(base64Audio)}&expire=${expireTime}`;
+        output.innerHTML = `<b>分享链接（有效期${expireMins}分钟）：</b><br><a href="${link}" target="_blank">${link}</a>`;
+      }
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>音频播放</title>
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 600px; margin: auto; text-align: center; }
+    audio { width: 100%; margin-top: 20px; }
+    #msg { font-size: 18px; color: red; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <h1>限时音频分享</h1>
+  <div id="msg">加载中...</div>
+  <audio id="player" controls style="display:none;"></audio>
+
+  <script>
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    window.onload = function(){
+      const audioData = getQueryParam('audio');
+      const expire = getQueryParam('expire');
+      const msg = document.getElementById('msg');
+      const player = document.getElementById('player');
+
+      if(!audioData || !expire){
+        msg.textContent = "无效链接或缺少参数。";
+        return;
+      }
+
+      const expireTime = parseInt(expire);
+      const now = Date.now();
+
+      if(now > expireTime){
+        msg.textContent = "音频已过期，无法播放。";
+        return;
+      }
+
+      // 设置音频源
+      player.src = decodeURIComponent(audioData);
+      msg.style.display = 'none';
+      player.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
